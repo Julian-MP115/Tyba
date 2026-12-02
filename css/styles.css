@@ -299,3 +299,24 @@ section{padding:clamp(3.5rem,7vw,6rem) 0}
   .js .aparece,.js .reloj-pasos li{opacity:1;transform:none}
   .js .reloj-pasos::after{transform:scaleX(1)}
 }
+
+/* ---------- Flora de la marca (ilustraciones del empaque) ---------- */
+.con-flora{position:relative}
+section>.contenedor,.pie>.contenedor,.compra{position:relative;z-index:1}
+.galeria{isolation:isolate}
+.flora{position:absolute;z-index:0;width:calc(var(--w,160px)*var(--m,1));pointer-events:none;transform-origin:var(--origen,50% 100%)}
+.flora img{display:block;width:100%;height:auto;transform-origin:var(--origen,50% 100%);animation:mece 8s ease-in-out infinite alternate;filter:drop-shadow(0 10px 12px rgba(11,39,29,.12))}
+.flora.gira img{scale:-1 1}
+@keyframes mece{from{transform:rotate(-2.2deg)}to{transform:rotate(2.6deg)}}
+.js .flora{opacity:0;scale:.72;transition:opacity 1s var(--suave),scale 1.4s var(--suave)}
+.js .flora.brota{opacity:1;scale:1}
+.impacto .flora{opacity:.9}
+.impacto{background:linear-gradient(160deg,rgba(15,51,38,.93),rgba(11,39,29,.96)),url("../img/vertido.jpg") center/cover}
+@media (max-width:1180px){.flora.ancho{display:none}}
+@media (max-width:860px){
+  .flora{--m:.6}
+  .flora.medio{display:none}
+  .galeria .flora{display:none}
+  .producto{padding-bottom:6.5rem}
+}
+@media (prefers-reduced-motion:reduce){.js .flora{opacity:1;scale:1}}
