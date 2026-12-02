@@ -320,3 +320,55 @@ section>.contenedor,.pie>.contenedor,.compra{position:relative;z-index:1}
   .producto{padding-bottom:6.5rem}
 }
 @media (prefers-reduced-motion:reduce){.js .flora{opacity:1;scale:1}}
+
+/* ---------- Fondos con vida: animales, hojas, manchas y olas ---------- */
+.fauna{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+
+.mancha{position:absolute;border-radius:46% 54% 42% 58%/52% 44% 56% 48%;background:radial-gradient(circle at 40% 40%,rgba(207,230,192,.7),rgba(207,230,192,0) 68%);animation:mancha 22s ease-in-out infinite alternate}
+@keyframes mancha{to{transform:translate(5vw,3vw) rotate(40deg) scale(1.18)}}
+
+.hoja-cae{position:absolute;top:-60px;width:20px;aspect-ratio:1/2;opacity:.5;animation:cae linear infinite}
+@keyframes cae{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(40px,28vh) rotate(90deg)}50%{transform:translate(-20px,56vh) rotate(170deg)}75%{transform:translate(36px,84vh) rotate(260deg)}100%{transform:translate(0,125vh) rotate(350deg)}}
+
+.como{--fondo:var(--papel)}.comparacion{--fondo:var(--papel)}.preguntas{--fondo:var(--papel)}
+.ola-caja{position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:clamp(26px,4vw,54px);overflow:hidden;pointer-events:none;z-index:0}
+.ola{display:block;width:200%;height:100%;color:var(--fondo);animation:ola 26s linear infinite}
+.comparacion .ola{animation-duration:34s;animation-direction:reverse}
+@keyframes ola{to{transform:translateX(-50%)}}
+
+.colibri-caja{position:absolute;width:112px;z-index:3;pointer-events:none}
+.colibri{display:block;width:100%;overflow:visible;filter:drop-shadow(0 8px 10px rgba(11,39,29,.25))}
+.colibri .ala{transform-box:fill-box;transform-origin:100% 96%;animation:aletea .09s linear infinite alternate}
+.colibri .ala-atras{animation-delay:-.045s;opacity:.8}
+.colibri-caja.llega{left:-36px;top:-46px;animation:llega 2.4s var(--suave) both,flota 3.4s ease-in-out 2.4s infinite alternate}
+.colibri-caja.en-flor{left:calc(3% + 250px);bottom:calc(100% + 58px);width:84px;animation:visita 9s ease-in-out infinite}
+.colibri-caja.en-flor .colibri{scale:-1 1}
+@keyframes aletea{from{transform:rotate(-16deg)}to{transform:rotate(52deg) scaleY(.7)}}
+@keyframes llega{from{transform:translate(-60vw,-30vh) rotate(-20deg);opacity:0}60%{opacity:1}to{transform:none}}
+@keyframes flota{from{transform:translate(0,0) rotate(-2deg)}to{transform:translate(10px,-14px) rotate(4deg)}}
+@keyframes visita{0%,100%{transform:translate(0,0)}20%{transform:translate(-16px,10px) rotate(-6deg)}40%{transform:translate(-10px,2px)}60%{transform:translate(70px,-34px) rotate(8deg)}80%{transform:translate(120px,6px) rotate(-4deg)}}
+
+.pez{position:absolute;left:0;opacity:.85;animation:nada 30s linear infinite}
+.pez svg{display:block;width:100%;animation:ondula 1.3s ease-in-out infinite alternate}
+.pez .cola{transform-box:fill-box;transform-origin:100% 50%;animation:colea .35s ease-in-out infinite alternate}
+@keyframes nada{from{transform:translateX(-12vw)}to{transform:translateX(112vw)}}
+@keyframes ondula{from{transform:translateY(-6px) rotate(-4deg)}to{transform:translateY(6px) rotate(4deg)}}
+@keyframes colea{to{transform:scaleX(.55)}}
+
+.mariposa{position:absolute;width:44px;opacity:.9}
+.mariposa svg{display:block;width:100%;overflow:visible}
+.mariposa .ala-izq{transform-box:fill-box;transform-origin:100% 50%;animation:bate .22s ease-in-out infinite alternate}
+.mariposa .ala-der{transform-box:fill-box;transform-origin:0 50%;animation:bate .22s ease-in-out infinite alternate}
+@keyframes bate{to{transform:scaleX(.25)}}
+.m1{left:5%;top:12%;animation:vuelo1 26s ease-in-out infinite alternate}
+.m2{right:8%;top:10%;animation:vuelo2 30s ease-in-out infinite alternate}
+.m3{left:12%;bottom:14%;animation:vuelo1 34s ease-in-out -12s infinite alternate-reverse}
+@keyframes vuelo1{0%{transform:translate(0,0) rotate(10deg)}25%{transform:translate(22vw,14vh) rotate(-14deg)}50%{transform:translate(48vw,4vh) rotate(18deg)}75%{transform:translate(70vw,26vh) rotate(-8deg)}100%{transform:translate(84vw,10vh) rotate(12deg)}}
+@keyframes vuelo2{0%{transform:translate(0,0) rotate(-12deg)}30%{transform:translate(-26vw,10vh) rotate(16deg)}60%{transform:translate(-52vw,-2vh) rotate(-10deg)}100%{transform:translate(-78vw,16vh) rotate(14deg)}}
+
+@media (max-width:860px){
+  .colibri-caja.llega{left:-6px;top:-34px;width:78px}
+  .colibri-caja.en-flor{left:calc(3% + 150px);bottom:calc(100% + 34px);width:60px}
+  .mariposa{width:32px}
+  .hoja-cae{width:15px}
+}

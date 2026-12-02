@@ -27,6 +27,7 @@ index.html      Página completa
 css/styles.css  Diseño
 js/config.js    Datos editables (precios, contacto)
 js/flora.js     Plantas del empaque en los bordes de las secciones (solo adorno)
+js/fauna.js     Colibríes, mariposas, peces, hojas y olas en movimiento (solo adorno)
 js/app.js       Galería, selector de presentación, carrito y envío del pedido
 img/            Fotografías del producto
 ```
