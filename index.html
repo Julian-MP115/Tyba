@@ -13,10 +13,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 
-<header class="barra">
+<div class="progreso" id="progreso" aria-hidden="true"></div>
+
+<header class="barra" id="barra">
   <a class="marca" href="#inicio" aria-label="Tyba, inicio">
     <svg viewBox="0 0 32 40" aria-hidden="true"><path d="M16 1C10 10 3 17 3 26a13 13 0 0 0 26 0C29 17 22 10 16 1z" fill="#1f5a36"/><path d="M9 29c1-8 6-12 13-13-1 8-5 13-13 13z" fill="#bfe0b4"/><path d="M10 28c3-5 6-8 11-11" stroke="#1f5a36" stroke-width="1.2" fill="none"/></svg>
     <span>Tyba</span>
@@ -37,7 +40,7 @@
 <section class="hero" id="inicio">
   <div class="hero-texto">
     <p class="sobretitulo">Solidificador de aceite de cocina</p>
-    <h1>El aceite usado va a la basura, no al desagüe.</h1>
+    <h1>El aceite usado va a la basura, <em>no al desagüe.</em></h1>
     <p class="bajada">Viertes un sobre de Tyba sobre el aceite que ya usaste y en minutos queda convertido en un bloque sólido. Lo levantas con la mano y lo botas con los residuos sólidos.</p>
     <div class="hero-acciones">
       <a class="btn btn-primario" href="#productos">Comprar Tyba</a>

@@ -176,8 +176,73 @@
     aviso("");
   }
 
+  /* ---------- Efectos de desplazamiento ---------- */
+  function efectos() {
+    var calma = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var todos = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+    // Elementos que aparecen al entrar en pantalla
+    todos(".hero-texto > *, section h2, section .sobretitulo, .porque-texto p, .tarjeta, " +
+          ".resumen, .formulario, .preguntas details, .nota-usos").forEach(function (el) {
+      el.classList.add("aparece");
+    });
+    todos(".paso").forEach(function (paso, n) {
+      var lado = n % 2 === 0;
+      paso.querySelector("img").classList.add("aparece", lado ? "izq" : "der");
+      paso.querySelector("div").classList.add("aparece", lado ? "der" : "izq");
+    });
+    // Escalonado dentro de cada grupo
+    [".hero-texto > *", ".tarjeta", ".preguntas details"].forEach(function (sel) {
+      todos(sel).forEach(function (el, n) { el.style.setProperty("--retraso", (n * 0.1) + "s"); });
+    });
+
+    var objetivos = todos(".aparece, .reloj-pasos");
+    if (!("IntersectionObserver" in window)) {
+      objetivos.forEach(function (el) { el.classList.add("en-vista"); });
+    } else {
+      var obs = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add("en-vista"); obs.unobserve(e.target); }
+        });
+      }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
+      objetivos.forEach(function (el) { obs.observe(el); });
+
+      // Enlace activo del menú según la sección visible
+      var enlaces = todos(".menu a");
+      var obsMenu = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          enlaces.forEach(function (a) {
+            a.classList.toggle("activo", a.getAttribute("href") === "#" + e.target.id);
+          });
+        });
+      }, { rootMargin: "-45% 0px -50% 0px" });
+      todos("main section[id]").forEach(function (s) { obsMenu.observe(s); });
+    }
+
+    // Progreso de lectura, barra compacta, paralaje de la portada y botón flotante
+    var barra = $("barra"), progreso = $("progreso"), flotante = $("flotante");
+    var foto = document.querySelector(".hero-foto img"), pendiente = false;
+    function alDesplazar() {
+      pendiente = false;
+      var y = window.scrollY || 0;
+      var alto = document.documentElement.scrollHeight - window.innerHeight;
+      progreso.style.transform = "scaleX(" + (alto > 0 ? Math.min(y / alto, 1) : 0) + ")";
+      barra.classList.toggle("compacta", y > 30);
+      flotante.classList.toggle("visible", y > 420);
+      if (!calma && foto && y < window.innerHeight && window.innerWidth > 860) {
+        foto.style.transform = "translateY(" + (y * 0.07) + "px)";
+      }
+    }
+    window.addEventListener("scroll", function () {
+      if (!pendiente) { pendiente = true; requestAnimationFrame(alDesplazar); }
+    }, { passive: true });
+    alDesplazar();
+  }
+
   /* ---------- Inicio ---------- */
   pintarProductos();
+  efectos();
   pintarCarrito();
   $("texto-envio").textContent = CFG.textoEnvio || "";
   $("formulario").addEventListener("submit", enviar);

@@ -1,21 +1,28 @@
 /* Tyba — hoja de estilos */
 :root{
-  --verde:#1f5a36;
-  --verde-oscuro:#143d25;
-  --hoja:#bfe0b4;
-  --papel:#f4efe2;
-  --papel-2:#ebe4d2;
-  --tinta:#1d2a21;
-  --tinta-suave:#4f5d53;
-  --aceite:#c9962b;
-  --blanco:#fffdf7;
-  --linea:#d9d0b9;
+  /* Paleta Tyba: bosque, hoja, aceite dorado y papel */
+  --verde:#1e6b45;
+  --verde-oscuro:#0f3326;
+  --bosque:#0b271d;
+  --hoja:#cfe6c0;
+  --salvia:#e4eed8;
+  --papel:#f8f4e8;
+  --papel-2:#efe8d4;
+  --tinta:#16261d;
+  --tinta-suave:#4c5b51;
+  --aceite:#e2a51f;
+  --aceite-claro:#f3c95a;
+  --aceite-oscuro:#a36d05;
+  --blanco:#fffdf8;
+  --linea:#ddd4bd;
   --radio:14px;
   --titulo:"Fraunces", Georgia, serif;
   --cuerpo:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --suave:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+html,body{overflow-x:clip}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;font-family:var(--cuerpo);color:var(--tinta);background:var(--papel);line-height:1.55;font-size:17px;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%;height:auto}
@@ -160,3 +167,105 @@ section{padding:clamp(3.5rem,8vw,6.5rem) 0}
   .dos{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+
+
+/* =====================================================================
+   Paleta aplicada y efectos de desplazamiento
+   ===================================================================== */
+
+/* Acción principal en dorado aceite */
+.btn-primario{background:var(--aceite);color:var(--bosque);box-shadow:0 10px 22px -12px rgba(163,109,5,.8)}
+.btn-primario:hover{background:var(--aceite-claro);transform:translateY(-2px)}
+.btn-linea:hover{transform:translateY(-2px)}
+.etiqueta{background:var(--verde);color:#fff}
+.sobretitulo{color:var(--aceite-oscuro)}
+.sobretitulo.claro{color:var(--aceite-claro)}
+
+/* Barra de progreso de lectura */
+.progreso{position:fixed;top:0;left:0;z-index:40;height:4px;width:100%;background:linear-gradient(90deg,var(--verde),var(--aceite));transform:scaleX(0);transform-origin:left}
+
+/* Barra superior: se compacta al bajar */
+.barra{transition:padding .3s var(--suave),box-shadow .3s,background .3s;background:rgba(248,244,232,.9)}
+.barra.compacta{padding-block:.4rem;box-shadow:0 8px 24px -16px rgba(11,39,29,.5);background:rgba(255,253,248,.96)}
+.menu a{position:relative;padding:.3rem 0}
+.menu a::after{content:"";position:absolute;left:0;bottom:-2px;height:2px;width:100%;background:var(--aceite);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--suave)}
+.menu a:hover{text-decoration:none}
+.menu a:hover::after,.menu a.activo::after{transform:scaleX(1)}
+.menu a.activo{color:var(--verde)}
+
+/* Hero con mancha de color detrás de la foto */
+.hero{position:relative}
+.hero-foto{position:relative}
+.hero-foto::before{content:"";position:absolute;inset:-9% -7% -11% 9%;z-index:-1;border-radius:46% 54% 42% 58%/52% 44% 56% 48%;background:radial-gradient(circle at 30% 30%,var(--hoja),var(--salvia) 70%)}
+.hero-foto::after{content:"";position:absolute;right:-1.2rem;bottom:-1.4rem;width:7rem;height:7rem;z-index:-1;border-radius:50%;background:var(--aceite);opacity:.9}
+.hero-foto img{will-change:transform}
+h1 em{font-style:normal;color:var(--verde)}
+
+/* Reloj sobre fondo bosque, con línea de tiempo que se llena */
+.reloj{background:var(--bosque);border:0;color:var(--blanco)}
+.reloj h2{color:var(--blanco)}
+.reloj-pasos{position:relative;overflow:visible;border-radius:0;padding-top:1.6rem}
+.reloj-pasos::before,.reloj-pasos::after{content:"";position:absolute;top:0;left:0;height:4px;width:100%;border-radius:4px}
+.reloj-pasos::before{background:rgba(255,255,255,.14)}
+.reloj-pasos::after{background:linear-gradient(90deg,var(--aceite-claro),var(--aceite));transform:scaleX(0);transform-origin:left}
+.reloj-pasos img{border-radius:0}
+.reloj-pasos li:first-child img{border-radius:var(--radio) 0 0 var(--radio)}
+.reloj-pasos li:last-child img{border-radius:0 var(--radio) var(--radio) 0}
+.reloj-pasos li+li img{border-left:3px solid var(--bosque)}
+.reloj-pasos p{color:#c5d6c8}
+.tiempo{color:var(--aceite-claro)}
+.js .reloj-pasos li{opacity:.25;transform:translateY(18px);transition:opacity .7s var(--suave),transform .7s var(--suave)}
+.js .reloj-pasos.en-vista::after{transform:scaleX(1);transition:transform 2.6s linear}
+.js .reloj-pasos.en-vista li{opacity:1;transform:none}
+.js .reloj-pasos.en-vista li:nth-child(2){transition-delay:.75s}
+.js .reloj-pasos.en-vista li:nth-child(3){transition-delay:1.5s}
+.js .reloj-pasos.en-vista li:nth-child(4){transition-delay:2.25s}
+
+/* Pasos: la foto entra desde su lado */
+.paso img{box-shadow:0 26px 50px -30px rgba(11,39,29,.55)}
+.num{background:var(--salvia);border-color:var(--verde)}
+
+/* Por qué */
+.porque{background:linear-gradient(160deg,var(--verde-oscuro),var(--bosque))}
+
+/* Tarjetas */
+.tarjeta{transition:transform .35s var(--suave),box-shadow .35s var(--suave),border-color .35s}
+.tarjeta:hover{transform:translateY(-8px);box-shadow:0 30px 50px -30px rgba(11,39,29,.5);border-color:var(--aceite)}
+.tarjeta img{transition:transform .6s var(--suave)}
+.tarjeta:hover img{transform:scale(1.05)}
+.tarjeta{isolation:isolate}
+.etiqueta{z-index:1}
+
+/* Pedido */
+.pedido{background:var(--salvia);border-color:#d3e0c4}
+.metodo:has(input:checked){background:#fbf3dc;border-color:var(--aceite)}
+.metodo input{accent-color:var(--verde)}
+.total{border-top-color:var(--aceite)}
+
+/* Pie */
+.pie{background:var(--bosque)}
+.pie a{color:var(--aceite-claro)}
+
+/* Aparición al desplazar */
+.js .aparece{opacity:0;transform:translateY(34px);transition:opacity .8s var(--suave),transform .8s var(--suave);transition-delay:var(--retraso,0s)}
+.js .aparece.izq{transform:translateX(-46px)}
+.js .aparece.der{transform:translateX(46px)}
+.js .aparece.en-vista{opacity:1;transform:none}
+
+/* Botón flotante: aparece después de la portada */
+.js .flotante{opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .3s,transform .3s var(--suave)}
+.js .flotante.visible{opacity:1;transform:none;pointer-events:auto}
+
+@media (max-width:860px){
+  .hero-foto::before{inset:-6% -4% -8% 4%}
+  .hero-foto::after{width:4.5rem;height:4.5rem;right:-.5rem;bottom:-.9rem}
+  .reloj-pasos li img,.reloj-pasos li:first-child img,.reloj-pasos li:last-child img{border-radius:var(--radio);border-left:0}
+  .reloj-pasos{column-gap:.6rem}
+  .js .aparece.izq,.js .aparece.der{transform:translateY(34px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .js .aparece,.js .reloj-pasos li{opacity:1;transform:none;transition:none}
+  .js .reloj-pasos.en-vista::after,.reloj-pasos::after{transform:scaleX(1);transition:none}
+  .tarjeta,.tarjeta img,.btn{transition:none}
+  .progreso{display:none}
+}
