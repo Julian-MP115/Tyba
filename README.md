@@ -27,5 +27,6 @@ index.html      Página completa
 css/styles.css  Diseño
 js/config.js    Datos editables (precios, contacto)
 js/app.js       Carrito y envío del pedido
+js/decoracion.js  Plantas, animales, olas y animaciones (solo adorno)
 img/            Fotografías del producto
 ```

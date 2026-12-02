@@ -202,7 +202,15 @@
     } else {
       var obs = new IntersectionObserver(function (entradas) {
         entradas.forEach(function (e) {
-          if (e.isIntersecting) { e.target.classList.add("en-vista"); obs.unobserve(e.target); }
+          if (!e.isIntersecting) return;
+          var el = e.target;
+          el.classList.add("en-vista", "visto"); obs.unobserve(el);
+          if (el.classList.contains("aparece")) {
+            setTimeout(function () {   // al terminar, deja el elemento libre para otros efectos
+              el.classList.remove("aparece", "en-vista", "izq", "der");
+              el.style.removeProperty("--retraso");
+            }, 1900);
+          }
         });
       }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
       objetivos.forEach(function (el) { obs.observe(el); });
