@@ -26,7 +26,6 @@ Todo lo que cambia (precios, productos, WhatsApp, correo, link de pago) está en
 index.html      Página completa
 css/styles.css  Diseño
 js/config.js    Datos editables (precios, contacto)
-js/app.js       Carrito y envío del pedido
-js/decoracion.js  Plantas, animales, olas y animaciones (solo adorno)
+js/app.js       Galería, selector de presentación, carrito y envío del pedido
 img/            Fotografías del producto
 ```

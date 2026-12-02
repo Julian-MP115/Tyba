@@ -1,15 +1,20 @@
-/* Tyba — carrito y envío del pedido. Los datos editables están en config.js */
+/* Tyba — tienda: galería, selector de presentación, carrito y envío del pedido.
+   Los datos editables (precios, WhatsApp, correo) están en config.js */
 (function () {
   "use strict";
   var CFG = window.TYBA_CONFIG || { productos: [] };
   var CLAVE = "tyba-carrito";
   var carrito = leer();
+  var elegido = (CFG.productos[1] || CFG.productos[0] || {}).id;   // presentación seleccionada
+  var cantidad = 1;
 
   var $ = function (id) { return document.getElementById(id); };
+  var todos = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
   var pesos = function (n) { return "$" + Math.round(n).toLocaleString("es-CO"); };
   var producto = function (id) {
     return CFG.productos.filter(function (p) { return p.id === id; })[0];
   };
+  var base = CFG.productos.filter(function (p) { return p.cajas === 1; })[0] || CFG.productos[0];
 
   function leer() {
     try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; }
@@ -17,31 +22,113 @@
   function guardar() {
     try { localStorage.setItem(CLAVE, JSON.stringify(carrito)); } catch (e) { /* sin almacenamiento */ }
   }
-  function texto(etiqueta, clase, contenido) {
+  function crear(etiqueta, clase, contenido) {
     var el = document.createElement(etiqueta);
     if (clase) el.className = clase;
     if (contenido != null) el.textContent = contenido;
     return el;
   }
+  function sobres(p) { return (p.cajas || 1) * (CFG.sobresPorCaja || 20); }
+  function litros(p) { return sobres(p) * (CFG.litrosPorSobre || 1.5); }
+  function ahorro(p) {            // % que se ahorra frente a comprar las cajas sueltas
+    if (!base || !p.cajas || p.cajas < 2) return 0;
+    return Math.round((1 - p.precio / (base.precio * p.cajas)) * 100);
+  }
+  function nombreLargo(p) { return p.nombre + " (" + sobres(p) + " sobres)"; }
 
-  /* ---------- Tarjetas de producto ---------- */
-  function pintarProductos() {
+  /* ---------- Galería ---------- */
+  function galeria() {
+    var principal = $("foto-principal"), minis = todos(".miniaturas button"), actual = 0;
+    function mostrar(n) {
+      actual = (n + minis.length) % minis.length;
+      var b = minis[actual];
+      principal.classList.add("cambia");
+      setTimeout(function () {
+        principal.src = b.dataset.foto; principal.alt = b.dataset.alt;
+        principal.classList.remove("cambia");
+      }, 200);
+      minis.forEach(function (m, i) { m.classList.toggle("activa", i === actual); });
+    }
+    minis.forEach(function (b, i) { b.addEventListener("click", function () { mostrar(i); }); });
+    todos(".galeria-flecha").forEach(function (f) {
+      f.addEventListener("click", function () { mostrar(actual + Number(f.dataset.mover)); });
+    });
+  }
+
+  /* ---------- Caja de compra ---------- */
+  function pintarOpciones() {
+    var cont = $("opciones");
+    CFG.productos.forEach(function (p) {
+      var lab = crear("label", "opcion");
+      var radio = document.createElement("input");
+      radio.type = "radio"; radio.name = "presentacion"; radio.value = p.id; radio.checked = p.id === elegido;
+      radio.addEventListener("change", function () { elegido = p.id; cantidad = 1; actualizarCompra(); });
+      lab.appendChild(radio);
+      lab.appendChild(crear("span", "opcion-nombre", p.nombre));
+      var precio = crear("span", "opcion-precio", pesos(p.precio));
+      if (p.cajas > 1) precio.appendChild(crear("small", "", pesos(p.precio / p.cajas) + " por caja"));
+      lab.appendChild(precio);
+      lab.appendChild(crear("span", "opcion-detalle", sobres(p) + " sobres · hasta " + litros(p) + " L de aceite"));
+      if (ahorro(p) > 0) lab.appendChild(crear("span", "ahorro", "Ahorra " + ahorro(p) + "%"));
+      cont.appendChild(lab);
+    });
+  }
+  function actualizarCompra() {
+    var p = producto(elegido); if (!p) return;
+    $("precio").textContent = pesos(p.precio * cantidad);
+    $("precio-nota").textContent = p.cajas > 1
+      ? pesos(p.precio / p.cajas) + " por caja" + (ahorro(p) > 0 ? " · ahorras " + ahorro(p) + "%" : "")
+      : "por caja de " + sobres(p) + " sobres";
+    $("cantidad").textContent = cantidad;
+    $("dato-sobres").textContent = sobres(p) * cantidad + " sobres";
+    $("dato-litros").textContent = "hasta " + litros(p) * cantidad + " L";
+    $("fija-nombre").textContent = p.nombre;
+    $("fija-precio").textContent = pesos(p.precio * cantidad);
+  }
+  function agregar(id, n) {
+    carrito[id] = (carrito[id] || 0) + n;
+    guardar(); pintarCarrito();
+    var c = $("contador"); c.classList.remove("salta"); void c.offsetWidth; c.classList.add("salta");
+  }
+  function agregarElegido(boton) {
+    var p = producto(elegido); if (!p) return;
+    agregar(p.id, cantidad);
+    var aviso = $("agregado");
+    aviso.textContent = "Agregaste " + cantidad + " x " + p.nombre + ". ";
+    var ir = crear("a", "", "Ver mi pedido"); ir.href = "#pedido"; aviso.appendChild(ir);
+    var antes = boton.textContent; boton.textContent = "Agregado ✓";
+    setTimeout(function () { boton.textContent = antes; }, 1400);
+    cantidad = 1; actualizarCompra();
+  }
+
+  /* ---------- Tarjetas de presentaciones ---------- */
+  function pintarTarjetas() {
     var cont = $("tarjetas");
     CFG.productos.forEach(function (p) {
-      var art = texto("article", "tarjeta");
+      var art = crear("article", "tarjeta" + (p.etiqueta ? " destacada" : ""));
+      var foto = crear("div", "tarjeta-foto");
       var img = document.createElement("img");
-      img.src = p.imagen; img.alt = p.nombre + " de Tyba"; img.loading = "lazy";
-      art.appendChild(img);
-      if (p.etiqueta) art.appendChild(texto("span", "etiqueta", p.etiqueta));
-      var cuerpo = texto("div", "tarjeta-cuerpo");
-      cuerpo.appendChild(texto("h3", "", p.nombre));
-      cuerpo.appendChild(texto("p", "", p.detalle));
-      cuerpo.appendChild(texto("div", "precio", pesos(p.precio)));
-      var btn = texto("button", "btn btn-primario btn-ancho", "Agregar al pedido");
+      img.src = p.imagen; img.alt = "Tyba, " + nombreLargo(p); img.loading = "lazy";
+      foto.appendChild(img); art.appendChild(foto);
+      if (p.etiqueta) art.appendChild(crear("span", "etiqueta", p.etiqueta));
+      var cuerpo = crear("div", "tarjeta-cuerpo");
+      cuerpo.appendChild(crear("h3", "", p.nombre));
+      cuerpo.appendChild(crear("p", "", p.detalle));
+      var ficha = crear("ul", "ficha");
+      [["Sobres", sobres(p)], ["Solidifica hasta", litros(p) + " L"], ["Precio por caja", pesos(p.precio / (p.cajas || 1))]]
+        .forEach(function (f) {
+          var li = document.createElement("li");
+          li.appendChild(crear("span", "", f[0])); li.appendChild(crear("strong", "", f[1]));
+          ficha.appendChild(li);
+        });
+      cuerpo.appendChild(ficha);
+      var precio = crear("div", "precio", pesos(p.precio));
+      if (ahorro(p) > 0) precio.appendChild(crear("small", "", "Ahorras " + ahorro(p) + "%"));
+      cuerpo.appendChild(precio);
+      var btn = crear("button", "btn btn-primario btn-ancho", "Agregar al pedido");
       btn.type = "button";
       btn.addEventListener("click", function () {
-        carrito[p.id] = (carrito[p.id] || 0) + 1;
-        guardar(); pintarCarrito();
+        agregar(p.id, 1);
         btn.textContent = "Agregado ✓";
         setTimeout(function () { btn.textContent = "Agregar al pedido"; }, 1400);
       });
@@ -70,18 +157,18 @@
     lista.innerHTML = "";
     its.forEach(function (i) {
       var li = document.createElement("li");
-      li.appendChild(texto("span", "item-nombre", i.p.nombre));
-      li.appendChild(texto("span", "item-precio", pesos(i.p.precio * i.n)));
-      var cant = texto("span", "cantidad");
-      var menos = texto("button", "", "–"); menos.type = "button";
+      li.appendChild(crear("span", "item-nombre", nombreLargo(i.p)));
+      li.appendChild(crear("span", "item-precio", pesos(i.p.precio * i.n)));
+      var cant = crear("span", "cantidad");
+      var menos = crear("button", "", "–"); menos.type = "button";
       menos.setAttribute("aria-label", "Quitar una unidad de " + i.p.nombre);
       menos.addEventListener("click", function () { cambiar(i.p.id, -1); });
-      var mas = texto("button", "", "+"); mas.type = "button";
+      var mas = crear("button", "", "+"); mas.type = "button";
       mas.setAttribute("aria-label", "Agregar una unidad de " + i.p.nombre);
       mas.addEventListener("click", function () { cambiar(i.p.id, 1); });
-      cant.appendChild(menos); cant.appendChild(texto("span", "", i.n)); cant.appendChild(mas);
+      cant.appendChild(menos); cant.appendChild(crear("span", "", i.n)); cant.appendChild(mas);
       li.appendChild(cant);
-      var quitar = texto("button", "quitar", "Quitar"); quitar.type = "button";
+      var quitar = crear("button", "quitar", "Quitar"); quitar.type = "button";
       quitar.addEventListener("click", function () { cambiar(i.p.id, -i.n); });
       li.appendChild(quitar);
       lista.appendChild(li);
@@ -97,7 +184,7 @@
   function mensaje(d) {
     var l = ["Hola Tyba, quiero hacer este pedido:", ""];
     items().forEach(function (i) {
-      l.push("• " + i.n + " x " + i.p.nombre + " — " + pesos(i.p.precio * i.n));
+      l.push("• " + i.n + " x " + nombreLargo(i.p) + " — " + pesos(i.p.precio * i.n));
     });
     l.push("", "Total: " + pesos(total()), "",
       "Nombre: " + d.nombre, "Celular: " + d.celular,
@@ -176,46 +263,49 @@
     aviso("");
   }
 
-  /* ---------- Efectos de desplazamiento ---------- */
+  /* ---------- Movimiento ---------- */
+  function contar(el) {
+    var fin = parseFloat(el.dataset.cuenta), dec = Number(el.dataset.decimales || 0), t0 = null;
+    function paso(t) {
+      if (!t0) t0 = t;
+      var k = Math.min((t - t0) / 1400, 1); k = 1 - Math.pow(1 - k, 3);
+      el.textContent = (fin * k).toFixed(dec);
+      if (k < 1) requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+  }
   function efectos() {
     var calma = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var todos = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
-    // Elementos que aparecen al entrar en pantalla
-    todos(".hero-texto > *, section h2, section .sobretitulo, .porque-texto p, .tarjeta, " +
-          ".resumen, .formulario, .preguntas details, .nota-usos").forEach(function (el) {
-      el.classList.add("aparece");
-    });
-    todos(".paso").forEach(function (paso, n) {
-      var lado = n % 2 === 0;
-      paso.querySelector("img").classList.add("aparece", lado ? "izq" : "der");
-      paso.querySelector("div").classList.add("aparece", lado ? "der" : "izq");
-    });
-    // Escalonado dentro de cada grupo
-    [".hero-texto > *", ".tarjeta", ".preguntas details"].forEach(function (sel) {
-      todos(sel).forEach(function (el, n) { el.style.setProperty("--retraso", (n * 0.1) + "s"); });
-    });
+    todos(".compra > *, .encabezado, .atributo, .paso, .reloj, .tarjeta, .tabla-caja, " +
+          ".impacto-grid article, .cifras div, .resumen, .formulario, .preguntas details, .nota-usos")
+      .forEach(function (el) { el.classList.add("aparece"); });
+    [".compra > *", ".atributo", ".paso", ".tarjeta", ".impacto-grid article", ".cifras div", ".preguntas details"]
+      .forEach(function (sel) {
+        todos(sel).forEach(function (el, n) { el.style.setProperty("--retraso", (n * 0.08) + "s"); });
+      });
 
-    var objetivos = todos(".aparece, .reloj-pasos");
+    var objetivos = todos(".aparece, .reloj-pasos, [data-cuenta]");
     if (!("IntersectionObserver" in window)) {
       objetivos.forEach(function (el) { el.classList.add("en-vista"); });
     } else {
       var obs = new IntersectionObserver(function (entradas) {
         entradas.forEach(function (e) {
           if (!e.isIntersecting) return;
-          var el = e.target;
-          el.classList.add("en-vista", "visto"); obs.unobserve(el);
+          var el = e.target; obs.unobserve(el);
+          if (el.dataset.cuenta) { if (!calma) contar(el); return; }
+          el.classList.add("en-vista");
           if (el.classList.contains("aparece")) {
-            setTimeout(function () {   // al terminar, deja el elemento libre para otros efectos
-              el.classList.remove("aparece", "en-vista", "izq", "der");
+            setTimeout(function () {   // al terminar, deja el elemento libre para sus efectos de cursor
+              el.classList.remove("aparece", "en-vista");
               el.style.removeProperty("--retraso");
             }, 1900);
           }
         });
-      }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
+      }, { threshold: 0.15, rootMargin: "0px 0px -5% 0px" });
       objetivos.forEach(function (el) { obs.observe(el); });
 
-      // Enlace activo del menú según la sección visible
+      // Enlace activo del menú
       var enlaces = todos(".menu a");
       var obsMenu = new IntersectionObserver(function (entradas) {
         entradas.forEach(function (e) {
@@ -226,39 +316,48 @@
         });
       }, { rootMargin: "-45% 0px -50% 0px" });
       todos("main section[id]").forEach(function (s) { obsMenu.observe(s); });
+
+      // Barra de compra fija: aparece cuando el botón principal sale de pantalla
+      var fija = $("fija"), botonFuera = false, enPedido = false;
+      function fijar() {
+        var ver = botonFuera && !enPedido;
+        fija.classList.toggle("visible", ver);
+        fija.setAttribute("aria-hidden", ver ? "false" : "true");
+        $("fija-agregar").tabIndex = ver ? 0 : -1;
+      }
+      new IntersectionObserver(function (es) {
+        botonFuera = !es[0].isIntersecting && es[0].boundingClientRect.top < 0; fijar();
+      }).observe($("agregar"));
+      new IntersectionObserver(function (es) {
+        enPedido = es[0].isIntersecting; fijar();
+      }, { rootMargin: "0px 0px -20% 0px" }).observe($("pedido"));
     }
 
-    // Progreso de lectura, barra compacta, paralaje de la portada y botón flotante
-    var barra = $("barra"), progreso = $("progreso"), flotante = $("flotante");
-    var foto = document.querySelector(".hero-foto img"), pendiente = false;
-    function alDesplazar() {
-      pendiente = false;
-      var y = window.scrollY || 0;
-      var alto = document.documentElement.scrollHeight - window.innerHeight;
-      progreso.style.transform = "scaleX(" + (alto > 0 ? Math.min(y / alto, 1) : 0) + ")";
-      barra.classList.toggle("compacta", y > 30);
-      flotante.classList.toggle("visible", y > 420);
-      if (!calma && foto && y < window.innerHeight && window.innerWidth > 860) {
-        foto.style.transform = "translateY(" + (y * 0.07) + "px)";
-      }
-    }
+    var barra = $("barra");
     window.addEventListener("scroll", function () {
-      if (!pendiente) { pendiente = true; requestAnimationFrame(alDesplazar); }
+      barra.classList.toggle("compacta", (window.scrollY || 0) > 40);
     }, { passive: true });
-    alDesplazar();
   }
 
   /* ---------- Inicio ---------- */
-  pintarProductos();
-  efectos();
+  galeria();
+  pintarOpciones();
+  pintarTarjetas();
+  actualizarCompra();
   pintarCarrito();
+  efectos();
+
+  $("menos").addEventListener("click", function () { cantidad = Math.max(1, cantidad - 1); actualizarCompra(); });
+  $("mas").addEventListener("click", function () { cantidad += 1; actualizarCompra(); });
+  $("agregar").addEventListener("click", function () { agregarElegido($("agregar")); });
+  $("fija-agregar").addEventListener("click", function () { agregarElegido($("fija-agregar")); });
+
   $("texto-envio").textContent = CFG.textoEnvio || "";
   $("formulario").addEventListener("submit", enviar);
-  Array.prototype.forEach.call(document.querySelectorAll("input[name=metodo]"), function (r) {
-    r.addEventListener("change", actualizarBoton);
-  });
+  todos("input[name=metodo]").forEach(function (r) { r.addEventListener("change", actualizarBoton); });
+
   var hola = enlaceWhatsapp("Hola Tyba, quiero más información sobre el solidificador de aceite.");
-  $("flotante").href = hola;
+  $("preguntar").href = hola;
   $("pie-whatsapp").href = hola; $("pie-whatsapp").target = "_blank"; $("pie-whatsapp").rel = "noopener";
   $("pie-correo").href = "mailto:" + CFG.email; $("pie-correo").textContent = CFG.email;
   $("anio").textContent = new Date().getFullYear();
