@@ -28,7 +28,7 @@
       '<g class="ala-der" fill="' + color + '"><path d="M32 26C40 6 58 2 60 14c2 10-14 14-28 12z"/><path d="M32 26c12 2 24 8 20 18-4 8-16 2-20-18z" opacity=".8"/></g>' +
       '<path d="M32 16v24" stroke="#0b271d" stroke-width="2.4" stroke-linecap="round"/></svg></span>';
   }
-  function pez(color, estilo) {
+  function pezSuelto(color, estilo) {
     return '<span class="pez" style="' + estilo + '"><svg viewBox="0 0 70 40" fill="' + color + '">' +
       '<path class="cola" d="M18 20L2 6v28z"/><path d="M14 20C26 6 52 6 66 20 52 34 26 34 14 20z"/>' +
       '<path d="M34 11c4-8 13-8 15 0z" opacity=".7"/><circle cx="55" cy="17" r="2" fill="#0b271d"/></svg></span>';
@@ -46,15 +46,10 @@
   // Qué se mueve en el fondo de cada sección
   var ESCENAS = {
     ".producto": mancha("left:-10%;top:-20%;width:40vw;height:40vw") + mancha("right:-12%;bottom:-25%;width:34vw;height:34vw;animation-delay:-8s") + hojas(5),
-    ".como": mancha("right:-10%;top:10%;width:36vw;height:36vw") + mariposa("#e2a51f", "m1") + hojas(3),
-    ".presentaciones": mariposa("#2f8a5c", "m2") + mariposa("#e2a51f", "m3"),
+    ".como": mancha("right:-10%;top:10%;width:36vw;height:36vw") + hojas(3),
+    ".presentaciones": mariposa("#2f8a5c", "m2"),
     ".comparacion": mancha("left:-12%;top:5%;width:34vw;height:34vw") + hojas(4),
-    ".impacto": pez("#e2a51f", "top:14%;width:64px;animation-duration:30s") +
-                pez("#8fc7a1", "top:50%;width:44px;animation-duration:38s;animation-delay:-14s;opacity:.55") +
-                pez("#f3c95a", "top:80%;width:54px;animation-duration:26s;animation-delay:-7s;opacity:.7") +
-                pez("#cfe6c0", "top:66%;width:36px;animation-duration:44s;animation-delay:-25s;opacity:.4"),
-    ".pedido": mariposa("#2f8a5c", "m1"),
-    ".preguntas": mancha("right:-10%;bottom:-10%;width:34vw;height:34vw") + mariposa("#e2a51f", "m2") + hojas(3)
+    ".preguntas": mancha("right:-10%;bottom:-10%;width:34vw;height:34vw") + hojas(3)
   };
   var OLAS = [".como", ".comparacion", ".preguntas"];   // secciones con borde superior en ola
 
@@ -67,9 +62,35 @@
     sec.insertAdjacentHTML("afterbegin", ola + '<div class="fauna" aria-hidden="true">' + ESCENAS[sel] + '</div>');
   });
 
-  // Colibríes: uno junto a la foto principal y otro visitando las flores del pie de página
-  var galeria = document.querySelector(".galeria");
-  if (galeria) galeria.insertAdjacentHTML("beforeend", '<span class="colibri-caja llega" aria-hidden="true">' + COLIBRI + '</span>');
+  // Colibrí guía: se queda junto a la presentación elegida y celebra cuando agregas al pedido
+  var opciones = document.getElementById("opciones");
+  if (opciones) {
+    opciones.insertAdjacentHTML("beforeend", '<span class="colibri-caja guia" aria-hidden="true"><span>' + COLIBRI + '</span></span>');
+    var guia = opciones.querySelector(".guia");
+    var ubicar = function () {
+      var marcada = opciones.querySelector("input:checked");
+      if (marcada) guia.style.top = (marcada.closest(".opcion").offsetTop - 30) + "px";
+    };
+    ubicar();
+    window.addEventListener("resize", ubicar);
+    document.addEventListener("tyba:eleccion", ubicar);
+    document.addEventListener("tyba:agregado", function () {
+      guia.classList.remove("celebra"); void guia.offsetWidth; guia.classList.add("celebra");
+    });
+  }
+
+  // Otro colibrí visita las flores que crecen sobre el pie de página
   var pie = document.querySelector(".pie");
   if (pie) pie.insertAdjacentHTML("afterbegin", '<span class="colibri-caja en-flor" aria-hidden="true">' + COLIBRI + '</span>');
+
+  // Los botones responden con una onda, como una gota en el agua
+  document.addEventListener("pointerdown", function (e) {
+    var b = e.target.closest && e.target.closest(".btn");
+    if (!b) return;
+    var r = b.getBoundingClientRect(), o = document.createElement("span");
+    o.className = "onda";
+    o.style.left = (e.clientX - r.left) + "px"; o.style.top = (e.clientY - r.top) + "px";
+    b.appendChild(o);
+    setTimeout(function () { o.remove(); }, 700);
+  });
 })();

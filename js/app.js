@@ -62,7 +62,10 @@
       var lab = crear("label", "opcion");
       var radio = document.createElement("input");
       radio.type = "radio"; radio.name = "presentacion"; radio.value = p.id; radio.checked = p.id === elegido;
-      radio.addEventListener("change", function () { elegido = p.id; cantidad = 1; actualizarCompra(); });
+      radio.addEventListener("change", function () {
+        elegido = p.id; cantidad = 1; actualizarCompra();
+        try { document.dispatchEvent(new CustomEvent("tyba:eleccion")); } catch (e) { /* sin eventos */ }
+      });
       lab.appendChild(radio);
       lab.appendChild(crear("span", "opcion-nombre", p.nombre));
       var precio = crear("span", "opcion-precio", pesos(p.precio));
@@ -96,6 +99,7 @@
     var aviso = $("agregado");
     aviso.textContent = "Agregaste " + cantidad + " x " + p.nombre + ". ";
     var ir = crear("a", "", "Ver mi pedido"); ir.href = "#pedido"; aviso.appendChild(ir);
+    try { document.dispatchEvent(new CustomEvent("tyba:agregado")); } catch (e) { /* sin eventos */ }
     var antes = boton.textContent; boton.textContent = "Agregado ✓";
     setTimeout(function () { boton.textContent = antes; }, 1400);
     cantidad = 1; actualizarCompra();
@@ -178,6 +182,15 @@
     $("bloque-total").hidden = !hay;
     $("total").textContent = pesos(total());
     $("contador").textContent = its.reduce(function (s, i) { return s + i.n; }, 0);
+
+    // Impacto del pedido: cuántas cajas y cuántos litros de aceite quedan fuera del agua
+    var cajas = its.reduce(function (s, i) { return s + i.n * (i.p.cajas || 1); }, 0);
+    var lts = cajas * (CFG.sobresPorCaja || 20) * (CFG.litrosPorSobre || 1.5);
+    $("impacto-pedido").textContent = hay
+      ? "Con este pedido puedes solidificar hasta " + lts + " L de aceite usado: " + lts + " litros que no llegan al agua."
+      : "";
+    window.TYBA_ESTADO = { cajas: cajas, litros: lts };
+    try { document.dispatchEvent(new CustomEvent("tyba:carrito", { detail: window.TYBA_ESTADO })); } catch (e) { /* sin eventos */ }
   }
 
   /* ---------- Mensaje del pedido ---------- */

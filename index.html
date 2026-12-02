@@ -203,12 +203,24 @@
 </section>
 
 <!-- ============ IMPACTO ============ -->
-<section class="impacto" id="impacto" aria-labelledby="t-impacto">
+<section class="impacto" id="impacto" data-modo="tyba" aria-labelledby="t-impacto">
   <div class="contenedor">
     <div class="encabezado centro">
       <p class="sobretitulo claro">Por qué Tyba</p>
-      <h2 id="t-impacto">Lo que baja por el lavaplatos no desaparece</h2>
+      <h2 id="t-impacto">Lo que baja por el lavaplatos llega al río</h2>
+      <p class="apoyo claro">Mira la diferencia: cambia entre las dos opciones.</p>
     </div>
+    <div class="rio-control" role="group" aria-label="Comparar qué pasa con el río">
+      <button type="button" data-modo="desague" aria-pressed="false">Por el desagüe</button>
+      <button type="button" data-modo="tyba" aria-pressed="true">Con Tyba</button>
+    </div>
+    <p class="rio-mensaje" id="rio-mensaje" aria-live="polite">Con Tyba el aceite se queda en la cocina, convertido en bloque. Al río solo le llega agua.</p>
+  </div>
+
+  <div class="rio" id="rio" aria-hidden="true"><!-- La escena del río se dibuja desde js/rio.js --></div>
+
+  <div class="contenedor">
+    <p class="rio-pista" id="rio-pista">Cada caja que agregas a tu pedido suma un pez al río.</p>
     <div class="impacto-grid">
       <article><span class="circulo oro"><svg class="ico" aria-hidden="true"><use href="#i-tubo"/></svg></span><h3>Tuberías libres</h3><p>El aceite que no se vierte no se acumula ni tapa los desagües de tu casa o tu negocio.</p></article>
       <article><span class="circulo oro"><svg class="ico" aria-hidden="true"><use href="#i-olas"/></svg></span><h3>Agua más limpia</h3><p>Lo que pasa por las tuberías llega a ríos y quebradas, donde es difícil y costoso de retirar.</p></article>
@@ -238,6 +250,7 @@
         <span>Total</span><strong id="total">$0</strong>
       </div>
       <p class="envio" id="texto-envio"></p>
+      <p class="impacto-pedido" id="impacto-pedido" aria-live="polite"></p>
     </div>
 
     <form class="formulario" id="formulario" novalidate>
@@ -316,6 +329,7 @@
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/flora.js"></script>
+<script src="js/rio.js"></script>
 <script src="js/fauna.js"></script>
 </body>
 </html>

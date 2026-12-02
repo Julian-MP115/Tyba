@@ -50,6 +50,12 @@
     img.src = "img/flora-" + f.planta + ".webp"; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
     img.style.animationDelay = (-n * 1.3) + "s";
     caja.appendChild(img);
+    if (f.planta === "marigold" && n % 2 === 0) {      // una mariposa ronda algunas flores
+      caja.insertAdjacentHTML("beforeend", '<span class="mariposa ronda"><svg viewBox="0 0 64 52">' +
+        '<g class="ala-izq" fill="#f3c95a"><path d="M32 26C24 6 6 2 4 14c-2 10 14 14 28 12z"/><path d="M32 26C20 28 8 34 12 44c4 8 16 2 20-18z" opacity=".8"/></g>' +
+        '<g class="ala-der" fill="#f3c95a"><path d="M32 26C40 6 58 2 60 14c2 10-14 14-28 12z"/><path d="M32 26c12 2 24 8 20 18-4 8-16 2-20-18z" opacity=".8"/></g>' +
+        '<path d="M32 16v24" stroke="#0b271d" stroke-width="2.4" stroke-linecap="round"/></svg></span>');
+    }
     padre.insertBefore(caja, padre.firstChild);
     puestas.push(caja);
   });
